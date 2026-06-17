@@ -36,3 +36,12 @@
 - /.env.example
 - /PROGRESS.md → build checklist
 - /CHANGELOG.md → schema + breaking changes
+
+## Git Workflow
+- Remote: https://github.com/Doge128/HQ.git
+- Branch: main
+- Commit after every completed feature with a descriptive message
+- Commit format: "feat: description" for new features, "fix: description" for bugs
+- Never commit .env files, API keys, or database files
+- Run `git add . && git commit -m "message" && git push` after each build session
+- Always check git status before starting work to see what changed

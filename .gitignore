@@ -1,0 +1,7 @@
+.env
+*.db
+__pycache__/
+node_modules/
+*.pyc
+.env.local
+backend/gpu_stats.json
