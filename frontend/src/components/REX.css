@@ -14,12 +14,26 @@
   position: relative;
 }
 
+.rex-stage::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  filter: blur(1px);
+}
+
 .rex-svg {
   width: 32px;
   height: 32px;
   shape-rendering: crispEdges;
   display: block;
   transition: opacity 0.4s;
+  filter: drop-shadow(0 0 3px rgba(57, 255, 157, 0.35));
 }
 
 .rex-svg.rex-ghost {

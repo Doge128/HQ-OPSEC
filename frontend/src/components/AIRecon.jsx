@@ -392,7 +392,7 @@ export default function AIRecon() {
             {thinking && <TypingIndicator />}
             <div ref={chatEndRef} />
           </div>
-          <div className="flex" style={{ position: "relative", zIndex: 1 }}>
+          <div className="flex chat-input-row" style={{ position: "relative", zIndex: 1 }}>
             <input
               placeholder="Ask the AI about a target, a tool, or recon results..."
               value={chatInput}
