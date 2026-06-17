@@ -246,3 +246,10 @@ class ChatMessageOut(BaseModel):
 class AnalyzeReconRequest(BaseModel):
     recon_session_id: int
     chat_session_id: str = "default"
+
+
+class ConversationOut(BaseModel):
+    id: int
+    session_id: str
+    created_at: Optional[datetime] = None
+    title: str

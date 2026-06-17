@@ -1,0 +1,157 @@
+.chat-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.chat-scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: overlay;
+  z-index: 2;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ghost-badge {
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--danger);
+  border: 1px solid var(--danger);
+  background: rgba(255, 84, 112, 0.1);
+  padding: 2px 8px;
+  border-radius: 10px;
+  text-transform: uppercase;
+}
+
+.ghost-toggle {
+  font-size: 14px;
+  padding: 4px 10px;
+}
+
+.ghost-toggle.active {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.msg-row {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.msg-row.user {
+  justify-content: flex-end;
+}
+
+.msg-row.assistant {
+  justify-content: flex-start;
+}
+
+.msg-bubble {
+  max-width: 85%;
+  border-radius: 6px;
+  padding: 8px 12px;
+  position: relative;
+}
+
+.msg-bubble.user {
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-dim);
+  border-right: 3px solid var(--accent);
+}
+
+.msg-bubble.assistant {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+
+.msg-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 10px;
+  color: var(--text-dim);
+  margin-top: 6px;
+}
+
+.msg-copy-btn {
+  font-size: 10px;
+  padding: 1px 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+.msg-copy-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Chat history sidebar */
+.chat-history-list {
+  max-height: 560px;
+  overflow-y: auto;
+}
+
+.chat-history-item {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+  padding: 8px 6px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.chat-history-item:hover {
+  background: var(--bg-elevated);
+}
+
+.chat-history-item.active {
+  background: var(--bg-elevated);
+  border-left: 2px solid var(--accent);
+}
+
+.chat-history-title {
+  font-size: 12px;
+  margin-bottom: 2px;
+  padding-right: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-history-delete {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 2px 4px;
+}
+
+.chat-history-delete:hover {
+  color: var(--danger);
+}

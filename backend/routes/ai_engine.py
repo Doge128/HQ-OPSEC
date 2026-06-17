@@ -196,6 +196,36 @@ async def chat_history(session_id: str, db: Session = Depends(get_db)):
     )
 
 
+@router.get("/conversations", response_model=list[schemas.ConversationOut])
+async def list_conversations(db: Session = Depends(get_db)):
+    convos = db.query(AIConversation).order_by(AIConversation.created_at.desc()).all()
+    out = []
+    for c in convos:
+        first_user_msg = (
+            db.query(AIMessage)
+            .filter(AIMessage.conversation_id == c.id, AIMessage.role == "user")
+            .order_by(AIMessage.timestamp.asc())
+            .first()
+        )
+        title = (first_user_msg.content[:40] if first_user_msg else "New chat")
+        out.append(
+            schemas.ConversationOut(
+                id=c.id, session_id=c.session_id, created_at=c.created_at, title=title
+            )
+        )
+    return out
+
+
+@router.delete("/conversations/{conversation_id}")
+async def delete_conversation(conversation_id: int, db: Session = Depends(get_db)):
+    convo = db.query(AIConversation).filter(AIConversation.id == conversation_id).first()
+    if not convo:
+        raise HTTPException(404, "conversation not found")
+    db.delete(convo)
+    db.commit()
+    return {"ok": True}
+
+
 @router.post("/chat", response_model=schemas.ChatMessageOut)
 async def chat(payload: schemas.ChatMessageIn, db: Session = Depends(get_db)):
     config = _get_or_create_config(db)

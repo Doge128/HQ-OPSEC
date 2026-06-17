@@ -238,6 +238,65 @@
 - Laptop-only, same as the GPU poller — not relevant to the headless Pi
   production deployment.
 
+## AI Chat UI overhaul (post-app-launcher)
+- **REX mascot** — `frontend/src/components/REX.jsx` + `REX.css`. Pure
+  CSS/SVG pixel sprite (16x16 viewBox, `crispEdges`), no image files. One
+  static sprite driven entirely by CSS animation classes rather than
+  separate per-pose pixel frames: idle bob, thinking (runs side-to-side
+  across the chat header), celebrate (one-shot jump), error (shake then
+  slump). Every 30-90s while idle it randomly plays a look-left/look-right/
+  wave/spin flourish via a self-rescheduling `setTimeout`. Lives in the
+  chat panel's header bar next to the "Chat" title, with a "REX" tag
+  underneath.
+- **Typing indicator** — `frontend/src/components/TypingIndicator.jsx` +
+  `.css`. Spinning terminal-cursor ring, three dots fading in sequence,
+  and status text cycling every 2.2s through "Analyzing...", "Processing
+  recon data...", "Consulting the databanks...", "Running inference...".
+- **Chat history sidebar** — new card between recon controls and the chat
+  panel in `AIRecon.jsx`, listing saved conversations (auto-titled from
+  the first 40 chars of the first user message), click to load, delete
+  with a confirm dialog, "+ New" to start a fresh session. Active
+  conversation highlighted.
+  - **Backend exception, explicitly user-approved**: this required two new
+    endpoints that didn't exist before — `GET /api/ai/conversations` and
+    `DELETE /api/ai/conversations/{id}` in `routes/ai_engine.py`, plus a
+    `ConversationOut` schema in `schemas.py`. The build request for this
+    UI overhaul said frontend-only, but a real (not fake/local-only) chat
+    history list isn't possible without these — flagged via AskUserQuestion
+    and approved before building. No schema/table changes; delete relies on
+    the existing `cascade="all, delete-orphan"` on `AIConversation.messages`.
+- **Ghost Mode** — toggle (👻 button) in the chat header. When on: a fresh
+  session_id is generated and deliberately *not* written to localStorage,
+  conversations list/sidebar is hidden, and a "GHOST MODE" badge shows.
+  When off: reverts to the real persisted session_id and reloads its
+  history. **Known approximation**: the backend's `/api/ai/chat` endpoint
+  was not modified (out of scope per backend-exception above being
+  intentionally minimal), so it still writes `AIMessage` rows for the
+  throwaway ghost session_id — they're just orphaned, never linked back to
+  any UI list, and gone the moment the page state resets (refresh, New
+  Chat, or toggling ghost mode again generates yet another throwaway id).
+  This is **not** a true no-DB-write guarantee. If that matters later, add
+  a `save: bool` field to `ChatMessageIn` and skip the `db.add()`/`commit()`
+  calls in `chat()` when false — deliberately not done here since it's a
+  backend change.
+- **General polish** — CSS-only scanline overlay on the chat panel,
+  right-aligned user bubbles (accent border) vs. left-aligned AI bubbles
+  (subtle surface bg), per-message timestamps, copy button on every AI
+  message, client-side-measured response time (`Date.now()` delta) shown
+  in small muted text next to each AI reply, smooth-scroll to bottom
+  preserved.
+- New files: `frontend/src/components/REX.jsx`, `REX.css`,
+  `TypingIndicator.jsx`, `TypingIndicator.css`, `AIRecon.css`.
+  `AIRecon.jsx` rewritten in place (recon/results panels unchanged
+  behaviorally). `backend/routes/ai_engine.py` and `backend/schemas.py`
+  got the two additive endpoints/schema noted above — no other backend
+  logic touched.
+- Not yet visually verified in a running browser in this environment (no
+  working local `node_modules`/vite install here — verified instead via
+  `esbuild --bundle` on each new/changed JSX file, which caught zero syntax
+  errors, and `python3 -m py_compile` on the touched backend files).
+  Sanity-check in the actual browser once rebuilt.
+
 ## Not yet done (Phase 3 / future work)
 - [ ] Auth/login for the dashboard itself
 - [ ] Tests (backend pytest, frontend component tests)
