@@ -128,6 +128,24 @@ outside Docker entirely:
   box has no discrete GPU, so this poller/service should only be set up on
   the laptop.
 
+## Launching from an app icon (Fedora laptop)
+
+HQ can be started with one click from the GNOME/KDE app launcher instead of
+typing `docker compose up` every time:
+
+- `scripts/launch-hq.sh` — runs `docker compose up -d --build` (falls back to
+  `sudo` if direct Docker access fails, e.g. group membership not yet
+  refreshed in the current login session), waits for the backend to respond,
+  then opens `http://localhost:5173` in your default browser.
+- `scripts/hq.desktop` — the app launcher entry, already installed to
+  `~/.local/share/applications/hq.desktop`. Search for "HQ" in your app
+  grid/menu and launch it like any other app.
+
+It opens in a terminal window (so you can see progress and enter a sudo
+password if needed) and closes when you press Enter. If you move the repo to
+a different path, update the `Exec=` line in both
+`~/.local/share/applications/hq.desktop` and `scripts/hq.desktop` to match.
+
 ## Data persistence
 
 SQLite data lives in the `hq-data` named Docker volume

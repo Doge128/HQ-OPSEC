@@ -226,6 +226,18 @@
 - This is laptop-specific (NVIDIA GPU) — do not set this poller up on the
   Raspberry Pi 400 production box, it has no discrete GPU.
 
+## App icon launcher (post-GPU-stats)
+- `scripts/launch-hq.sh` — one-shot launcher: `docker compose up -d --build`
+  (sudo fallback if direct Docker socket access fails), polls
+  `/api/system/stats` until the backend responds, then `xdg-open`s
+  `http://localhost:5173`.
+- `scripts/hq.desktop` — GNOME/KDE app launcher entry, installed to
+  `~/.local/share/applications/hq.desktop` so "HQ" shows up in the app
+  grid. `Terminal=true` so sudo prompts (if needed) and progress are
+  visible; closes on Enter.
+- Laptop-only, same as the GPU poller — not relevant to the headless Pi
+  production deployment.
+
 ## Not yet done (Phase 3 / future work)
 - [ ] Auth/login for the dashboard itself
 - [ ] Tests (backend pytest, frontend component tests)
