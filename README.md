@@ -22,6 +22,8 @@ dashboard as **trusted-local-network only**:
 - If you ever want to access HQ remotely, put it behind a VPN (e.g.
   Tailscale/WireGuard) rather than port-forwarding it.
 
+For a step-by-step setup walkthrough with troubleshooting, see [INSTALL.md](INSTALL.md).
+
 ## Running on your Fedora laptop (dev)
 
 ```bash
