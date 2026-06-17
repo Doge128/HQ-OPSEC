@@ -1,0 +1,49 @@
+services:
+  backend:
+    build: ./backend
+    container_name: hq-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - hq-data:/app/data
+    environment:
+      - DATABASE_URL=sqlite:///./data/hq.db
+      - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+      - FLIPPER_PORT=${FLIPPER_PORT:-/dev/ttyACM0}
+      - CARDPUTER_PORT=${CARDPUTER_PORT:-/dev/ttyACM1}
+    # Lets the backend container reach Ollama running on the host (not inside
+    # Docker) via the hostname `host.docker.internal`. If your Ollama base
+    # URL in AI Settings is set to http://localhost:11434, it will NOT reach
+    # the host — "localhost" inside the container means the container itself.
+    # Use http://host.docker.internal:11434 instead when running this way.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # USB passthrough for Phase 2 hardware — commented out by default because
+    # `docker compose up` hard-fails if a listed device path doesn't exist on
+    # the host. Uncomment only the lines for hardware that's currently
+    # plugged in, then re-run `docker compose up --build`. Check actual paths
+    # with `ls /dev/tty*` on the host (plug order can shift ACM0 vs ACM1) and
+    # keep FLIPPER_PORT/CARDPUTER_PORT above in sync.
+    # devices:
+    #   - "/dev/ttyACM0:/dev/ttyACM0"   # Flipper Zero
+    #   - "/dev/ttyACM1:/dev/ttyACM1"   # Cardputer
+    #   - "/dev/bus/usb:/dev/bus/usb"   # HackRF H4M (libusb, not a serial device)
+
+  frontend:
+    build: ./frontend
+    container_name: hq-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-http://localhost:8000}
+    depends_on:
+      - backend
+
+volumes:
+  hq-data:

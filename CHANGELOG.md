@@ -1,0 +1,44 @@
+# Changelog
+
+## 2026-06-16 — Initial schema
+
+Created SQLite schema via SQLAlchemy models (auto-created on backend
+startup, no migration tool used yet):
+
+- `notes` — id, title, content, tags, pinned, created_at, updated_at
+- `ctf_events` — id, name, date, platform, notes, created_at
+- `challenges` — id, ctf_id (FK -> ctf_events), name, category, status,
+  points, notes
+- `tools` — id, name (unique), emoji, online, last_used, notes
+- `command_history` — id, command, output, exit_code, ran_at
+
+No prior schema existed; this is the first version.
+
+## 2026-06-16 — Phase 2 hardware tables (additive, no breaking changes)
+
+Added three new tables for the hardware integration phase. Existing
+tables (notes, ctf_events, challenges, tools, command_history) were not
+modified.
+
+- `hardware_events` — id, device (flipper/hackrf/cardputer), event_type,
+  message, created_at. Connection/action/error log for all three devices.
+- `hackrf_captures` — id, label, freq_low_mhz, freq_high_mhz, notes,
+  data_json (serialized spectrum points), created_at.
+- `cardputer_scripts` — id, name, content, created_at, updated_at.
+  Stores MicroPython scripts edited in the UI before flashing.
+
+## 2026-06-17 — AI Recon Assistant tables (additive, no breaking changes)
+
+Added five new tables for the AI Recon Assistant feature. No existing
+tables were modified.
+
+- `recon_sessions` — id, target, tools_used (csv), created_at.
+- `recon_results` — id, session_id (FK -> recon_sessions), tool,
+  raw_output, exit_code, timestamp.
+- `ai_config` — id (always 1), provider, model, base_url,
+  api_key_encrypted, system_prompt_override, updated_at. API keys are
+  encrypted at rest with a Fernet key generated on first use and stored at
+  `./data/ai_secret.key` (inside the `hq-data` volume, never committed).
+- `ai_conversations` — id, session_id, created_at.
+- `ai_messages` — id, conversation_id (FK -> ai_conversations), role,
+  content, timestamp.

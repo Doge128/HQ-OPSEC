@@ -1,0 +1,248 @@
+from pydantic import BaseModel
+from typing import Optional
+from datetime import datetime
+
+
+class NoteCreate(BaseModel):
+    title: str = "Untitled"
+    content: str = ""
+    tags: str = ""
+    pinned: bool = False
+
+
+class NoteUpdate(BaseModel):
+    title: Optional[str] = None
+    content: Optional[str] = None
+    tags: Optional[str] = None
+    pinned: Optional[bool] = None
+
+
+class NoteOut(BaseModel):
+    id: int
+    title: str
+    content: str
+    tags: str
+    pinned: bool
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ChallengeCreate(BaseModel):
+    name: str
+    category: str = "misc"
+    status: str = "unsolved"
+    points: int = 0
+    notes: str = ""
+
+
+class ChallengeUpdate(BaseModel):
+    name: Optional[str] = None
+    category: Optional[str] = None
+    status: Optional[str] = None
+    points: Optional[int] = None
+    notes: Optional[str] = None
+
+
+class ChallengeOut(BaseModel):
+    id: int
+    ctf_id: int
+    name: str
+    category: str
+    status: str
+    points: int
+    notes: str
+
+    class Config:
+        from_attributes = True
+
+
+class CTFCreate(BaseModel):
+    name: str
+    date: Optional[datetime] = None
+    platform: str = "CTFtime"
+    notes: str = ""
+
+
+class CTFUpdate(BaseModel):
+    name: Optional[str] = None
+    date: Optional[datetime] = None
+    platform: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class CTFOut(BaseModel):
+    id: int
+    name: str
+    date: Optional[datetime]
+    platform: str
+    notes: str
+    created_at: datetime
+    challenges: list[ChallengeOut] = []
+
+    class Config:
+        from_attributes = True
+
+
+class ToolUpdate(BaseModel):
+    online: Optional[bool] = None
+    notes: Optional[str] = None
+    touch_last_used: Optional[bool] = False
+
+
+class ToolOut(BaseModel):
+    id: int
+    name: str
+    emoji: str
+    online: bool
+    last_used: Optional[datetime]
+    notes: str
+
+    class Config:
+        from_attributes = True
+
+
+class CommandRun(BaseModel):
+    command: str
+
+
+class CommandOut(BaseModel):
+    id: int
+    command: str
+    output: str
+    exit_code: int
+    ran_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# --- Hardware (Phase 2) ---
+
+
+class HardwareEventOut(BaseModel):
+    id: int
+    device: str
+    event_type: str
+    message: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class FlipperUpload(BaseModel):
+    path: str
+    content: str
+
+
+class HackRFCaptureCreate(BaseModel):
+    label: str = "capture"
+    freq_low_mhz: float
+    freq_high_mhz: float
+    notes: str = ""
+    points: list[dict] = []
+
+
+class HackRFCaptureOut(BaseModel):
+    id: int
+    label: str
+    freq_low_mhz: float
+    freq_high_mhz: float
+    notes: str
+    data_json: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class CardputerScriptCreate(BaseModel):
+    name: str = "main.py"
+    content: str = ""
+
+
+class CardputerScriptUpdate(BaseModel):
+    name: Optional[str] = None
+    content: Optional[str] = None
+
+
+class CardputerScriptOut(BaseModel):
+    id: int
+    name: str
+    content: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# --- AI Recon Assistant ---
+
+
+class ReconRun(BaseModel):
+    target: str
+    tools: list[str] = []
+    nmap_flags: str = "-sV"
+    dig_record_type: str = "A"
+
+
+class ReconResultOut(BaseModel):
+    id: int
+    tool: str
+    raw_output: str
+    exit_code: int
+    timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class ReconSessionOut(BaseModel):
+    id: int
+    target: str
+    tools_used: str
+    created_at: datetime
+    results: list[ReconResultOut] = []
+
+    class Config:
+        from_attributes = True
+
+
+class AIConfigUpdate(BaseModel):
+    provider: Optional[str] = None
+    model: Optional[str] = None
+    base_url: Optional[str] = None
+    api_key: Optional[str] = None
+    system_prompt_override: Optional[str] = None
+
+
+class AIConfigOut(BaseModel):
+    provider: str
+    model: str
+    base_url: str
+    has_api_key: bool
+    system_prompt: str
+    updated_at: Optional[datetime] = None
+
+
+class ChatMessageIn(BaseModel):
+    session_id: str
+    message: str
+
+
+class ChatMessageOut(BaseModel):
+    role: str
+    content: str
+    timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class AnalyzeReconRequest(BaseModel):
+    recon_session_id: int
+    chat_session_id: str = "default"
