@@ -60,6 +60,7 @@ function SpectrumTab({ onCelebrate }) {
   const [label, setLabel] = useState("");
   const [notes, setNotes] = useState("");
   const [captures, setCaptures] = useState([]);
+  const [sweepError, setSweepError] = useState(null);
   const esRef = useRef(null);
 
   const loadCaptures = () => api.get("/api/hackrf/captures").then(setCaptures).catch(() => {});
@@ -74,6 +75,7 @@ function SpectrumTab({ onCelebrate }) {
 
   const startSweep = () => {
     if (running) return;
+    setSweepError(null);
     const params = new URLSearchParams({
       low_mhz: activeLow,
       high_mhz: activeHigh,
@@ -87,11 +89,13 @@ function SpectrumTab({ onCelebrate }) {
       const data = JSON.parse(evt.data);
       if (data.points) setPoints(data.points);
       if (data.error) {
+        setSweepError(data.error);
         setRunning(false);
         es.close();
       }
     };
     es.onerror = () => {
+      setSweepError((prev) => prev || "Lost connection to the sweep stream (check that the backend is running and reachable).");
       setRunning(false);
       es.close();
     };
@@ -171,6 +175,9 @@ function SpectrumTab({ onCelebrate }) {
             </button>
           )}
         </div>
+        {sweepError && (
+          <div className="warning-banner" style={{ marginTop: 10 }}>{sweepError}</div>
+        )}
       </div>
 
       <div className="card" style={{ marginBottom: 16 }}>
