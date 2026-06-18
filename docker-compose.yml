@@ -26,10 +26,10 @@ services:
     # plugged in, then re-run `docker compose up --build`. Check actual paths
     # with `ls /dev/tty*` on the host (plug order can shift ACM0 vs ACM1) and
     # keep FLIPPER_PORT/CARDPUTER_PORT above in sync.
-    # devices:
+    devices:
     #   - "/dev/ttyACM0:/dev/ttyACM0"   # Flipper Zero
     #   - "/dev/ttyACM1:/dev/ttyACM1"   # Cardputer
-    #   - "/dev/bus/usb:/dev/bus/usb"   # HackRF H4M (libusb, not a serial device)
+      - "/dev/bus/usb:/dev/bus/usb"   # HackRF H4M (libusb, not a serial device)
 
   frontend:
     build: ./frontend
