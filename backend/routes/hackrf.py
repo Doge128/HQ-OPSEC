@@ -319,20 +319,29 @@ _sweep_lock = asyncio.Lock()
 
 
 def _parse_sweep_line(line: str):
-    """Parse one hackrf_sweep CSV line: date,time,hz_low,hz_high,hz_bin_width,num_samples,db,db,..."""
+    """Parse one hackrf_sweep CSV line: date,time,hz_low,hz_high,hz_bin_width,num_samples,db,db,...
+
+    hackrf_sweep retunes across the requested range in chunks and emits one
+    CSV line per chunk/hop, not one line for the whole range — the (date,
+    time) columns are shared by every hop belonging to the same sweep pass,
+    which is how callers should group them back into one full-spectrum row.
+    Returns (pass_key, points) so the caller can buffer by pass_key.
+    """
     parts = line.strip().split(",")
     if len(parts) < 7:
-        return []
+        return None, []
     try:
         hz_low = float(parts[2])
         bin_width = float(parts[4])
         db_values = [float(v) for v in parts[6:] if v.strip()]
     except ValueError:
-        return []
-    return [
+        return None, []
+    pass_key = (parts[0], parts[1])
+    points = [
         {"freq_mhz": round((hz_low + bin_width * i) / 1_000_000, 3), "power_db": v}
         for i, v in enumerate(db_values)
     ]
+    return pass_key, points
 
 
 def _round_step(value, step, lo, hi):
@@ -399,6 +408,8 @@ async def sweep_stream(
     async def event_gen():
         global _sweep_proc
         got_data = False
+        current_pass = None
+        buffer = []
         try:
             while True:
                 if await request.is_disconnected():
@@ -406,10 +417,20 @@ async def sweep_stream(
                 line = await proc.stdout.readline()
                 if not line:
                     break
-                points = _parse_sweep_line(line.decode(errors="replace"))
-                if points:
+                pass_key, points = _parse_sweep_line(line.decode(errors="replace"))
+                if not points:
+                    continue
+                if current_pass is not None and pass_key != current_pass and buffer:
+                    buffer.sort(key=lambda p: p["freq_mhz"])
                     got_data = True
-                    yield f"data: {json.dumps({'points': points})}\n\n"
+                    yield f"data: {json.dumps({'points': buffer})}\n\n"
+                    buffer = []
+                current_pass = pass_key
+                buffer.extend(points)
+            if buffer:
+                buffer.sort(key=lambda p: p["freq_mhz"])
+                got_data = True
+                yield f"data: {json.dumps({'points': buffer})}\n\n"
             if not got_data:
                 # hackrf_sweep exited (or produced no parseable output) without
                 # ever sending a sweep line — almost always means no device is
