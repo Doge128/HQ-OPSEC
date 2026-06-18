@@ -279,10 +279,47 @@ def _check_udev_rules():
     }
 
 
+USBFS_MEMORY_PATH = "/sys/module/usbcore/parameters/usbfs_memory_mb"
+USBFS_MEMORY_MIN_MB = 192
+
+
+def _check_usbfs_memory():
+    try:
+        with open(USBFS_MEMORY_PATH) as f:
+            value = int(f.read().strip())
+    except Exception as e:
+        return {
+            "check": "usbfs_memory_mb sufficient",
+            "passed": False,
+            "detail": f"Could not read {USBFS_MEMORY_PATH}: {e}",
+            "fix": f"Check manually on the HOST: `cat {USBFS_MEMORY_PATH}`.",
+        }
+    if value < USBFS_MEMORY_MIN_MB:
+        return {
+            "check": "usbfs_memory_mb sufficient",
+            "passed": False,
+            "detail": f"Currently {value}MB — hackrf_sweep needs sustained high-bandwidth USB bulk "
+            "transfers, and Linux's default buffer pool is too small for that. hackrf_info still works "
+            "because it's just a tiny one-off control transfer, which is why the device can show as "
+            "'detected' while sweeps still produce no data.",
+            "fix": f"On the HOST: `sudo sh -c 'echo 1000 > {USBFS_MEMORY_PATH}'` for now, or add "
+            "`usbcore.usbfs_memory_mb=1000` to GRUB_CMDLINE_LINUX_DEFAULT in /etc/default/grub + "
+            "update-grub + reboot to make it permanent.",
+        }
+    return {"check": "usbfs_memory_mb sufficient", "passed": True, "detail": f"Currently {value}MB.", "fix": ""}
+
+
 @router.get("/diagnose")
 async def diagnose():
     checks = await asyncio.to_thread(
-        lambda: [_check_lsusb(), _check_serial_ports(), _check_dialout(), _check_hackrf_tools(), _check_udev_rules()]
+        lambda: [
+            _check_lsusb(),
+            _check_serial_ports(),
+            _check_dialout(),
+            _check_hackrf_tools(),
+            _check_udev_rules(),
+            _check_usbfs_memory(),
+        ]
     )
     return {
         "checks": checks,
@@ -425,7 +462,35 @@ async def sweep_stream(
             while True:
                 if await request.is_disconnected():
                     break
-                line = await proc.stdout.readline()
+                try:
+                    # hackrf_sweep can stall indefinitely waiting on USB bulk
+                    # transfers (classic cause: usbfs_memory_mb too small on
+                    # Linux — see Diagnostics) instead of exiting, printing
+                    # "Couldn't transfer any data for one second" to stderr
+                    # on repeat. A plain readline() would hang forever in
+                    # that case with no error and no data ever reaching the
+                    # client, so bound it and surface stderr if it trips.
+                    line = await asyncio.wait_for(proc.stdout.readline(), timeout=5)
+                except asyncio.TimeoutError:
+                    try:
+                        stderr = await asyncio.wait_for(proc.stderr.read(4096), timeout=0.5)
+                    except asyncio.TimeoutError:
+                        stderr = b""
+                    detail = stderr.decode(errors="replace").strip()
+                    yield (
+                        "data: "
+                        + json.dumps(
+                            {
+                                "error": detail
+                                or "hackrf_sweep has produced no data for 5s — USB transfers are stalling. "
+                                "On Linux this is almost always usbfs_memory_mb being too small. Try on the "
+                                "HOST: sudo sh -c 'echo 1000 > /sys/module/usbcore/parameters/usbfs_memory_mb' "
+                                "then retry. See Diagnostics for a permanent fix."
+                            }
+                        )
+                        + "\n\n"
+                    )
+                    break
                 if not line:
                     break
                 pass_key, points = _parse_sweep_line(line.decode(errors="replace"))

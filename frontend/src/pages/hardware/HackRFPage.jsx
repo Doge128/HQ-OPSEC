@@ -549,6 +549,7 @@ const COMMON_FIXES = [
   { title: "In wrong mode", body: "On the PortaPack, use the on-device menu to switch between PortaPack (Mayhem UI) and raw HackRF mode. They can't both be active at once." },
   { title: "hackrf_sweep not found", body: "Install hackrf-tools. Fedora: `sudo dnf install hackrf`. Debian/Ubuntu: `sudo apt install hackrf`." },
   { title: "No signal", body: "Check antenna connection, increase LNA/VGA gain, and double check you're tuned to a frequency with known activity." },
+  { title: "Device detected but sweep shows nothing", body: "Classic usbfs_memory_mb issue — hackrf_info only does a tiny control transfer so it still detects the device, but hackrf_sweep's high-bandwidth USB transfers stall on Linux's default 16MB buffer pool. Fix: `sudo sh -c 'echo 1000 > /sys/module/usbcore/parameters/usbfs_memory_mb'` on the HOST (see the automated check above for the permanent fix)." },
 ];
 
 function DiagnosticsTab() {
