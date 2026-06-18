@@ -1,0 +1,23 @@
+.waterfall-wrap {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #000;
+}
+
+.waterfall-canvas {
+  display: block;
+  width: 100%;
+  height: 280px;
+  image-rendering: pixelated;
+}
+
+.waterfall-axis {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--bg-elevated);
+  border-top: 1px solid var(--border);
+}

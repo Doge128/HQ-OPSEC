@@ -2,7 +2,7 @@ from .note import Note
 from .ctf import CTFEvent, Challenge
 from .tool import Tool
 from .command import CommandHistory
-from .hardware import HardwareEvent, HackRFCapture, CardputerScript
+from .hardware import HardwareEvent, HackRFCapture, CardputerScript, SignalLogEntry, HackRFCaptureFileNote
 from .recon import ReconSession, ReconResult
 from .ai import AIConfig, AIConversation, AIMessage
 
@@ -15,6 +15,8 @@ __all__ = [
     "HardwareEvent",
     "HackRFCapture",
     "CardputerScript",
+    "SignalLogEntry",
+    "HackRFCaptureFileNote",
     "ReconSession",
     "ReconResult",
     "AIConfig",

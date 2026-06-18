@@ -42,3 +42,17 @@ tables were modified.
 - `ai_conversations` — id, session_id, created_at.
 - `ai_messages` — id, conversation_id (FK -> ai_conversations), role,
   content, timestamp.
+
+## 2026-06-17 — HackRF overhaul tables (additive, no breaking changes)
+
+Added two new tables as part of the HackRF H4M + PortaPack Mayhem full
+overhaul. The existing `hardware_events` and `hackrf_captures` tables were
+not modified.
+
+- `signal_log_entries` — id, frequency_mhz, description, signal_type,
+  strength_db, notes, tags (csv), logged_at. Personal RF intelligence log
+  (Signal Capture Journal tab).
+- `hackrf_capture_file_notes` — id, filename (unique), notes, created_at,
+  updated_at. Notes attached to `.C16`/`.C8` capture files living on the
+  PortaPack's SD card (the files themselves are not stored in this DB —
+  only annotations, keyed by filename).

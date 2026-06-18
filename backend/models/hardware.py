@@ -25,6 +25,34 @@ class HackRFCapture(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class SignalLogEntry(Base):
+    __tablename__ = "signal_log_entries"
+
+    id = Column(Integer, primary_key=True, index=True)
+    frequency_mhz = Column(Float, nullable=False)
+    description = Column(String, default="")
+    signal_type = Column(String, default="unknown")
+    strength_db = Column(Float, nullable=True)
+    notes = Column(Text, default="")
+    tags = Column(String, default="")  # comma-separated, e.g. "adsb,interesting"
+    logged_at = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class HackRFCaptureFileNote(Base):
+    """Notes for .C16/.C8 capture files living on the PortaPack's SD card.
+
+    Keyed by filename rather than a foreign key, since the SD card's
+    filesystem (not this DB) is the source of truth for the files themselves.
+    """
+    __tablename__ = "hackrf_capture_file_notes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    filename = Column(String, nullable=False, unique=True)
+    notes = Column(Text, default="")
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
 class CardputerScript(Base):
     __tablename__ = "cardputer_scripts"
 

@@ -297,6 +297,104 @@
   errors, and `python3 -m py_compile` on the touched backend files).
   Sanity-check in the actual browser once rebuilt.
 
+## HackRF H4M + PortaPack Mayhem full overhaul (post-AI-Chat-UI)
+
+Full replacement of the previous basic spectrum-only HackRF page. Researched
+current HackRF/PortaPack/Mayhem documentation before building (see citations
+in the originating conversation) rather than guessing at protocol details.
+
+**Connection detection** (`backend/routes/hackrf.py`, full rewrite):
+- HackRF mode detected via `hackrf_info` (unambiguous — libhackrf claims the
+  device over USB bulk transfer, no serial port involved).
+- PortaPack/Mayhem mode detected by probing `/dev/ttyACM0`, `/dev/ttyACM1`,
+  `/dev/ttyUSB0`, `/dev/ttyUSB1` — Mayhem exposes a USB CDC-ACM serial
+  console in this mode. The probe is deliberately conservative (treats a
+  successful port open as "alive" rather than asserting an exact banner/
+  prompt string), since the official wiki documents the *commands* available
+  over that console but not a reliably-quotable connection banner.
+- `GET /status`, `POST /connect`, `POST /disconnect`, `GET /diagnose`,
+  `GET /udev-rule` added. Diagnostics checks lsusb (vendor ID `1d50`), serial
+  port presence, `dialout` group membership, hackrf-tools installation, and
+  udev rules — each explicitly notes that these reflect the **container's**
+  view, not the host's, since USB passthrough must be enabled in
+  `docker-compose.yml` for the container to see the device at all.
+- The udev rule installer only ever returns the rule text + commands for the
+  user to copy and run themselves — the backend never executes `sudo`
+  commands, since this dashboard has no auth in front of it.
+
+**Spectrum analyzer**: rewritten from a WebSocket-based single-preset sweep
+to a `GET /sweep/stream` Server-Sent Events endpoint (per the build spec),
+with `-l`/`-g` LNA/VGA gain (clamped to hackrf_sweep's real 8dB/2dB step
+sizes), `-w` bin width, `-a` amp enable, and 9 frequency presets (FM, ADS-B,
+WiFi 2.4/5GHz, LoRa 915, 433 ISM, Cellular, GPS L1, Bluetooth) plus Custom.
+Frontend gets a new canvas-based scrolling waterfall (`WaterfallChart.jsx`,
+black→green→yellow→red gradient) alongside the existing recharts line view.
+Existing `hackrf_captures` save/list/delete endpoints kept as-is.
+
+**PortaPack SD card file manager**: implemented against a **mounted
+filesystem path** (`HACKRF_SD_MOUNT` env var, default `/mnt/portapack`),
+not a raw serial file-transfer protocol. Mayhem's documented, reliable way
+to get arbitrary file access is its "SD over USB" mass-storage mode — the
+CDC-ACM serial console's command set (confirmed via the firmware wiki:
+`reboot`, `dfu`, `screenframe`, `keyboard`, `fseek`, `rtcset`, `cpld_read`,
+`applist`/`appstart`, `setfreq`, etc.) does not include a confirmed generic
+"list/read/write arbitrary file" opcode set in public docs, so one wasn't
+invented. Browse/upload/download/delete/mkdir all operate on this mount,
+with path-traversal guarding (`_safe_sd_path`) confining everything under
+the mount root. A "Create standard folders" button creates
+CAPTURES/PLAYLIST/SUBGHZ/REPLAY/ADSB. The Frequency Manager requirement is
+covered by the same generic file browser (`.freqman` files are plain text)
+rather than a dedicated parser, since the exact on-disk field grammar isn't
+confidently confirmed.
+
+**Signal capture log** (`.C16`/`.C8` files): walks the SD mount for capture
+files, joins filename/size/mtime from the filesystem with notes stored in
+the new `hackrf_capture_file_notes` table (see CHANGELOG.md), with
+download/delete.
+
+**Mayhem app reference panel**: static reference data (`GET /mayhem-apps`),
+organized RX/TX/Tools exactly as specified, each with description/freq
+range/use case. Explicitly reference-only — no remote app launching, since
+that would require scripting the `keyboard`/`appstart` serial commands
+against a UI whose exact screen-state handshake isn't verified against real
+hardware in this environment.
+
+**FlipperTX bridge**: only shown when `GET /flipper-bridge/status` reports
+the Flipper connected (reuses `find_port`, doesn't touch flipper.py).
+Recursively browses the Flipper's SD card (via the *existing*
+`routes.flipper.list_files`/`download_file` functions, called directly —
+no duplicated serial logic) for `.sub` files, parses the real, publicly
+documented Flipper SubGHz header fields (`Frequency:`, `Preset:`,
+`Protocol:`), and shows the manual copy-to-HackRF-SD-then-use-FlipperTX
+workflow text (no automated transfer — that's a manual SD card move by
+design, since there's no confirmed serial path between the two devices).
+
+**Signal Capture Journal**: new `signal_log_entries` table (see
+CHANGELOG.md) with full CRUD, tag filtering, free-text search, and a
+markdown export endpoint.
+
+**Diagnostics tab**: runs the backend `/diagnose` checks as green-check/red-X
+cards with inline fix text, plus static "Common Fixes" cards and the udev
+rule installer described above.
+
+**UI**: tabbed layout (Spectrum | PortaPack | FlipperBridge | Signal Log |
+Diagnostics) per the spec, status bar with connected/mode/firmware/port and
+5s auto-refresh, blue/green/red mode color coding, pulsing scan indicator.
+
+Files touched: `backend/routes/hackrf.py` (full rewrite), `backend/models/
+hardware.py` + `backend/models/__init__.py` (two new models), `backend/
+schemas.py` (new schemas), `frontend/src/pages/hardware/HackRFPage.jsx`
+(full rewrite), `frontend/src/pages/hardware/HackRFPage.css` (new),
+`frontend/src/components/WaterfallChart.jsx`/`.css` (new),
+`frontend/src/api/client.js` (added `apiUrl` export, one line). No other
+pages/routes were touched, per the build instructions.
+
+Verified via `python3 -m py_compile` on all touched backend files and
+`esbuild --bundle` on all new/changed JSX — zero errors on either. Not yet
+visually verified in a running browser in this environment, and the SD card
+file manager has no mounted PortaPack SD card to test against here — both
+need a real hardware check once running locally.
+
 ## Not yet done (Phase 3 / future work)
 - [ ] Auth/login for the dashboard itself
 - [ ] Tests (backend pytest, frontend component tests)

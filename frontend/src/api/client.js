@@ -23,3 +23,7 @@ export const api = {
 export function wsUrl(path) {
   return `${BASE_URL.replace(/^http/, "ws")}${path}`;
 }
+
+export function apiUrl(path) {
+  return `${BASE_URL}${path}`;
+}

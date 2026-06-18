@@ -159,6 +159,54 @@ class HackRFCaptureOut(BaseModel):
         from_attributes = True
 
 
+class SignalLogCreate(BaseModel):
+    frequency_mhz: float
+    description: str = ""
+    signal_type: str = "unknown"
+    strength_db: Optional[float] = None
+    notes: str = ""
+    tags: str = ""
+
+
+class SignalLogUpdate(BaseModel):
+    frequency_mhz: Optional[float] = None
+    description: Optional[str] = None
+    signal_type: Optional[str] = None
+    strength_db: Optional[float] = None
+    notes: Optional[str] = None
+    tags: Optional[str] = None
+
+
+class SignalLogOut(BaseModel):
+    id: int
+    frequency_mhz: float
+    description: str
+    signal_type: str
+    strength_db: Optional[float]
+    notes: str
+    tags: str
+    logged_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class CaptureFileNoteIn(BaseModel):
+    filename: str
+    notes: str = ""
+
+
+class CaptureFileNoteOut(BaseModel):
+    id: int
+    filename: str
+    notes: str
+    created_at: datetime
+    updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
 class CardputerScriptCreate(BaseModel):
     name: str = "main.py"
     content: str = ""
