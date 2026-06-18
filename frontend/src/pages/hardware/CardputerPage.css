@@ -1,0 +1,139 @@
+.cardputer-terminal-output {
+  background: #050a06;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px;
+  height: 360px;
+  overflow-y: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: #39ff9d;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.cardputer-terminal-line {
+  line-height: 1.5;
+}
+
+.cardputer-terminal-ts {
+  color: var(--text-dim);
+  margin-right: 6px;
+}
+
+.cardputer-dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 6px;
+  padding: 30px;
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.cardputer-dropzone.dragover {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+.cardputer-flash-warning ol {
+  margin: 8px 0 0 18px;
+  padding: 0;
+}
+
+.cardputer-flash-log {
+  background: #050707;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px;
+  margin-top: 10px;
+  max-height: 220px;
+  overflow-y: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--accent);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.cardputer-code-block {
+  background: #050707;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--accent);
+  white-space: pre-wrap;
+  word-break: break-all;
+  margin: 6px 0;
+}
+
+.cardputer-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.cardputer-table th {
+  text-align: left;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  padding: 6px 8px;
+}
+
+.cardputer-table td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.cardputer-result-ok {
+  color: var(--accent);
+}
+
+.cardputer-result-fail {
+  color: var(--danger);
+}
+
+.cardputer-guide-note {
+  margin-bottom: 14px;
+  border-left: 2px solid var(--accent-dim);
+  padding-left: 10px;
+}
+
+.cardputer-guide-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px;
+}
+
+.cardputer-guide-card ul {
+  margin: 6px 0 10px 18px;
+  padding: 0;
+  font-size: 12px;
+  color: var(--text);
+}
+
+.cardputer-guide-card p {
+  font-size: 12px;
+  margin: 4px 0 10px;
+}
+
+.cardputer-stats-row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.cardputer-stat-box {
+  flex: 1;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 12px;
+  text-align: center;
+}
+
+.cardputer-stat-box strong {
+  display: block;
+  font-size: 20px;
+  color: var(--accent);
+}

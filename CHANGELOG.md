@@ -56,3 +56,24 @@ not modified.
   updated_at. Notes attached to `.C16`/`.C8` capture files living on the
   PortaPack's SD card (the files themselves are not stored in this DB —
   only annotations, keyed by filename).
+
+## 2026-06-17 — Cardputer overhaul tables (additive, no breaking changes)
+
+Added three new tables and one new column as part of the Cardputer full
+overhaul (Porkchop/Bruce/Evil/Launcher firmware guide, terminal, flasher,
+wardriving log). The existing `hardware_events` table was not modified.
+
+- `cardputer_terminal_log` — id, direction (`"sent"` | `"received"`),
+  content, timestamp. Rolling log of serial terminal traffic to/from the
+  Cardputer (Terminal tab history + live SSE stream backfill).
+- `cardputer_flash_history` — id, firmware_name, port, result
+  (`"success"` | `"failed"`), timestamp, log_excerpt. Record of past
+  esptool flash attempts (Flash tab history table).
+- `cardputer_wardriving` — id, ssid, bssid, signal (RSSI dBm), encryption,
+  lat, lng, timestamp, firmware_source. Wardriving capture rows ingested
+  via `POST /api/cardputer/porkchop/captures` (Porkchop has no documented
+  live-serial wardriving protocol, so this is a manual/CSV ingestion point
+  pending reverse-engineering — see `backend/docs/cardputer_research.md`).
+- `cardputer_scripts` — added `tags` column (csv, optional, default `""`)
+  to the existing table from the Phase 2 hardware tables. No other column
+  changes.

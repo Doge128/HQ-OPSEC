@@ -395,6 +395,67 @@ visually verified in a running browser in this environment, and the SD card
 file manager has no mounted PortaPack SD card to test against here — both
 need a real hardware check once running locally.
 
+## Cardputer full overhaul — Porkchop/Bruce/Evil/Launcher firmware guide, terminal, flasher, wardriving log (post-HackRF-overhaul)
+
+Full replacement of the previous basic Cardputer page. Researched current
+Porkchop/Bruce/Evil-M5Project/M5Launcher/MicroPython documentation before
+building (`backend/docs/cardputer_research.md`) rather than guessing at
+protocol details.
+
+- [x] Status bar (connected/firmware/port/baud) with 5s auto-refresh, plus
+  Connect/Disconnect buttons (`POST /api/cardputer/connect`,
+  `POST /api/cardputer/disconnect`, both bodyless).
+- [x] **Terminal tab**: live SSE stream (`GET /terminal/stream`) of serial
+  output, send-a-command box (`POST /terminal/send`), persisted history
+  (`GET /terminal/history`, backed by the new `cardputer_terminal_log`
+  table) loaded on mount and prepended to the live stream.
+- [x] **Scripts tab**: MicroPython script manager — full CRUD against the
+  existing `cardputer_scripts` table (now with a `tags` column), import/
+  export `.py` files, flash-to-device via raw-REPL file write
+  (`POST /scripts/{id}/flash`).
+- [x] **Flash tab**: drag-and-drop `.bin` upload, `esptool` flash via
+  `POST /flash` + live progress over `GET /flash/status` (SSE), flash
+  history table backed by the new `cardputer_flash_history` table
+  (`result` is always exactly `"success"` or `"failed"` — verified
+  frontend/backend agree on this literal string, not `"ok"` or a bool).
+- [x] **Firmware Guide tab**: reference cards for Porkchop, Bruce,
+  Evil-Cardputer, M5Launcher, and MicroPython — features, connection
+  method, flash command (where one is actually documented), GitHub link.
+  Reference-only, does not remote-control any firmware.
+- [x] **Wardriving tab**: filterable table (min signal, encryption) over
+  the new `cardputer_wardriving` table, ingested via
+  `POST /porkchop/captures`, plus a WiGLE-format CSV export
+  (`GET /porkchop/wigle-export`).
+- [x] **Diagnostics tab**: lsusb (Espressif VID `303a`), serial port
+  presence, `dialout` group, esptool-on-PATH, pyserial-importable checks,
+  plus static common-fixes cards — same pattern as the HackRF diagnostics
+  tab, with the same container-vs-host USB passthrough caveat.
+- [x] New tables: `cardputer_terminal_log`, `cardputer_flash_history`,
+  `cardputer_wardriving`, plus `tags` added to `cardputer_scripts` (see
+  CHANGELOG.md).
+
+**Design-decision callout — honest firmware identification**: only Bruce
+has a publicly documented serial command protocol, so `_detect_firmware()`
+probes for a Bruce-style reply, then falls back to checking for the
+MicroPython `>>>` REPL prompt, and otherwise reports firmware as literally
+`"unknown"` rather than guessing from timing/banner heuristics. Porkchop,
+Evil-Cardputer, and M5Launcher are all serial-silent for identification
+purposes per the research doc — the status bar and diagnostics surface
+`"unknown"` honestly instead of presenting a confident-but-unverified
+guess. The same honesty principle applies to wardriving: Porkchop's live
+serial output format for captured networks isn't publicly documented, so
+the wardriving table is fed by an ingestion endpoint (manual/CSV) rather
+than a fabricated live parser.
+
+Verified via `python3 -m py_compile` on all touched backend files and
+`esbuild --bundle` on the rewritten JSX — zero errors on either. Cross-
+checked the two agents' independent frontend/backend work for the 5
+assumptions flagged at handoff (terminal log `direction` values, SSE
+payload shapes for both streams, connect/disconnect body, wardriving
+`lat`/`lng` field names, flash history `result` string) — all five
+already matched with no fixes needed. Not yet visually verified against
+real Cardputer hardware in this environment.
+
 ## Not yet done (Phase 3 / future work)
 - [ ] Auth/login for the dashboard itself
 - [ ] Tests (backend pytest, frontend component tests)

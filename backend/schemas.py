@@ -210,19 +210,82 @@ class CaptureFileNoteOut(BaseModel):
 class CardputerScriptCreate(BaseModel):
     name: str = "main.py"
     content: str = ""
+    tags: str = ""
 
 
 class CardputerScriptUpdate(BaseModel):
     name: Optional[str] = None
     content: Optional[str] = None
+    tags: Optional[str] = None
 
 
 class CardputerScriptOut(BaseModel):
     id: int
     name: str
     content: str
+    tags: str = ""
     created_at: datetime
     updated_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# --- Cardputer: terminal ---
+
+
+class TerminalSendIn(BaseModel):
+    command: str
+
+
+class TerminalLogOut(BaseModel):
+    id: int
+    direction: str
+    content: str
+    timestamp: datetime
+
+    class Config:
+        from_attributes = True
+
+
+# --- Cardputer: flashing ---
+
+
+class FlashHistoryOut(BaseModel):
+    id: int
+    firmware_name: str
+    port: str
+    result: str
+    timestamp: datetime
+    log_excerpt: str
+
+    class Config:
+        from_attributes = True
+
+
+# --- Cardputer: Porkchop wardriving ---
+
+
+class WardrivingCaptureIn(BaseModel):
+    ssid: str = ""
+    bssid: str
+    signal: Optional[int] = None
+    encryption: str = ""
+    lat: Optional[float] = None
+    lng: Optional[float] = None
+    firmware_source: str = "unknown"
+
+
+class WardrivingCaptureOut(BaseModel):
+    id: int
+    ssid: str
+    bssid: str
+    signal: Optional[int]
+    encryption: str
+    lat: Optional[float]
+    lng: Optional[float]
+    timestamp: datetime
+    firmware_source: str
 
     class Config:
         from_attributes = True
