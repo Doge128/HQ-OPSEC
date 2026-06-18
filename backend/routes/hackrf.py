@@ -120,6 +120,17 @@ def detect():
 
 @router.get("/status")
 async def get_status(db: Session = Depends(get_db)):
+    if _sweep_proc is not None:
+        # A sweep already holds the device — libhackrf only allows one
+        # exclusive open at a time, so running hackrf_info concurrently
+        # (from the frontend's 5s status poll) would contend with
+        # hackrf_sweep for the device and could knock it off mid-sweep.
+        # We already know we're connected in hackrf mode in this case.
+        with _state_lock:
+            cached = dict(_last_state)
+        cached["connected"] = True
+        cached["mode"] = "hackrf"
+        return cached
     result = await asyncio.to_thread(detect)
     with _state_lock:
         changed = (
