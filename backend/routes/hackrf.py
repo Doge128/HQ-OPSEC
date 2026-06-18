@@ -398,6 +398,7 @@ async def sweep_stream(
 
     async def event_gen():
         global _sweep_proc
+        got_data = False
         try:
             while True:
                 if await request.is_disconnected():
@@ -407,7 +408,16 @@ async def sweep_stream(
                     break
                 points = _parse_sweep_line(line.decode(errors="replace"))
                 if points:
+                    got_data = True
                     yield f"data: {json.dumps({'points': points})}\n\n"
+            if not got_data:
+                # hackrf_sweep exited (or produced no parseable output) without
+                # ever sending a sweep line — almost always means no device is
+                # actually attached/claimable, not a code error. Surface its
+                # stderr instead of silently closing the stream, since a silent
+                # close just makes EventSource auto-reconnect and retry forever.
+                stderr = (await proc.stderr.read()).decode(errors="replace").strip()
+                yield f"data: {json.dumps({'error': stderr or 'hackrf_sweep exited with no output — is a HackRF actually connected?'})}\n\n"
         except Exception as e:
             yield f"data: {json.dumps({'error': str(e)})}\n\n"
             db.add(HardwareEvent(device="hackrf", event_type="error", message=str(e)))
