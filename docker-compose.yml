@@ -4,13 +4,16 @@ services:
     container_name: hq-backend
     restart: unless-stopped
     ports:
-      - "8000:8000"
+      # Local only by default. HQ has no login, so read the README before
+      # changing HQ_BIND.
+      - "${HQ_BIND:-127.0.0.1}:8000:8000"
     volumes:
       - ./backend:/app
       - hq-data:/app/data
     environment:
       - DATABASE_URL=sqlite:///./data/hq.db
       - CORS_ORIGINS=${CORS_ORIGINS:-http://localhost:5173}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-localhost,127.0.0.1}
       - FLIPPER_PORT=${FLIPPER_PORT:-/dev/ttyACM0}
       - CARDPUTER_PORT=${CARDPUTER_PORT:-/dev/ttyACM1}
     # Lets the backend container reach Ollama running on the host (not inside
@@ -36,7 +39,7 @@ services:
     container_name: hq-frontend
     restart: unless-stopped
     ports:
-      - "5173:5173"
+      - "${HQ_BIND:-127.0.0.1}:5173:5173"
     volumes:
       - ./frontend:/app
       - /app/node_modules

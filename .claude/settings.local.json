@@ -1,9 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Read(//dev/**)",
-      "Read(//dev/serial/by-id/**)",
-      "Read(//etc/udev/rules.d/**)"
-    ]
-  }
-}

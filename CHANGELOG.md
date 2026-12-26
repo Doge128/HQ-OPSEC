@@ -77,3 +77,10 @@ wardriving log). The existing `hardware_events` table was not modified.
 - `cardputer_scripts` — added `tags` column (csv, optional, default `""`)
   to the existing table from the Phase 2 hardware tables. No other column
   changes.
+
+## 2026-12-26 — Local-only by default (breaking change, no schema changes)
+
+- Ports 8000 and 5173 now listen on `127.0.0.1` only. Other devices on the
+  network can no longer connect directly. Use an SSH tunnel (see README).
+- The backend rejects unknown `Host` and `Origin` headers. New `.env`
+  settings: `ALLOWED_HOSTS` and `HQ_BIND`.
