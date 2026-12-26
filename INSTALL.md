@@ -20,7 +20,7 @@ Log out and back in (or reboot) after the `usermod` so the group change takes ef
 ## 1. Clone the repo
 
 ```bash
-git clone https://github.com/Doge128/HQ.git hq
+git clone https://github.com/Doge128/HQ-OPSEC.git hq
 cd hq
 ```
 
@@ -35,6 +35,8 @@ Open `.env` and review the defaults. For a local-only dev setup on one machine, 
 | Variable | Purpose | Default |
 |---|---|---|
 | `CORS_ORIGINS` | Frontend origin the backend will accept requests from | `http://localhost:5173` |
+| `ALLOWED_HOSTS` | Host names the backend will answer to | `localhost,127.0.0.1` |
+| `HQ_BIND` | Address Docker listens on | `127.0.0.1` |
 | `VITE_API_URL` | Backend URL the frontend talks to | `http://localhost:8000` |
 | `FLIPPER_PORT` / `CARDPUTER_PORT` | Serial device paths for optional hardware integration | `/dev/ttyACM0` / `/dev/ttyACM1` |
 
@@ -92,15 +94,11 @@ Another process is bound to that port. Either stop it, or edit the `ports:` mapp
 Your user isn't in the `docker` group yet, or the group change hasn't taken effect in this shell. Run `sudo usermod -aG docker $USER`, then fully log out and back in.
 
 **Frontend loads but API calls fail / CORS errors in the browser console**
-`CORS_ORIGINS` in `.env` doesn't match the URL you're loading the frontend from. If you're accessing HQ from another device's browser (not `localhost`), update both `CORS_ORIGINS` and `VITE_API_URL` to use that host's actual LAN IP, then `docker compose up --build -d` to apply.
+Open HQ at exactly `http://localhost:5173`, not `127.0.0.1` or an IP address. The backend rejects origins that aren't in `CORS_ORIGINS` ("Origin not allowed") and hosts that aren't in `ALLOWED_HOSTS` ("Invalid host header"). Run `docker compose up -d` after changing `.env`.
 
 **A `backend.devices` entry causes `docker compose up` to fail outright**
-That hardware path doesn't exist on this machine. Device passthrough lines in `docker-compose.yml` are commented out by default for this reason — only uncomment the ones for hardware you actually have plugged in. See "Hardware integration" in [README.md](README.md).
-
-## Running on a Raspberry Pi / remote box (production)
-
-See the "Running on the Raspberry Pi 400 (production)" section in [README.md](README.md) — same steps as above, plus pointing `VITE_API_URL`/`CORS_ORIGINS` at the box's LAN IP instead of `localhost`.
+That hardware path doesn't exist on this machine. Only uncomment the serial device lines for hardware you have plugged in. If `/dev/bus/usb` is the missing path, remove that line too. See "Hardware setup" in [README.md](README.md).
 
 ## Security note
 
-HQ's Command Runner executes shell commands inside the backend container with **no authentication**. Don't expose ports 8000/5173 to the public internet — keep this on a trusted local network, or put it behind a VPN (Tailscale/WireGuard) if you need remote access.
+HQ runs shell commands and has **no login**. It listens on `127.0.0.1` only. To use it from another device, use the SSH tunnel in [README.md](README.md#using-it-from-another-device) instead of opening the ports.

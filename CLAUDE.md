@@ -25,8 +25,6 @@
 - Backend: FastAPI + SQLAlchemy + SQLite
 - Frontend: React (functional components + hooks)
 - Deployment: Docker Compose
-- Dev machine: Fedora laptop
-- Production: Raspberry Pi 400 at 192.168.50.117
 
 ## File Structure
 - /backend → FastAPI app, routes, models, database
@@ -38,7 +36,7 @@
 - /CHANGELOG.md → schema + breaking changes
 
 ## Git Workflow
-- Remote: https://github.com/Doge128/HQ.git
+- Remote: https://github.com/Doge128/HQ-OPSEC.git
 - Branch: main
 - Commit after every completed feature with a descriptive message
 - Commit format: "feat: description" for new features, "fix: description" for bugs

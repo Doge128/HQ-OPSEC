@@ -223,8 +223,7 @@
 - Confirmed working end-to-end against the real GTX 1650 mobile (poller
   tested manually, correct `nvidia-smi` output parsed). Verified live via
   the systemd user service in this session.
-- This is laptop-specific (NVIDIA GPU) — do not set this poller up on the
-  Raspberry Pi 400 production box, it has no discrete GPU.
+- Only useful on a machine with an NVIDIA GPU.
 
 ## App icon launcher (post-GPU-stats)
 - `scripts/launch-hq.sh` — one-shot launcher: `docker compose up -d --build`
@@ -235,8 +234,7 @@
   `~/.local/share/applications/hq.desktop` so "HQ" shows up in the app
   grid. `Terminal=true` so sudo prompts (if needed) and progress are
   visible; closes on Enter.
-- Laptop-only, same as the GPU poller — not relevant to the headless Pi
-  production deployment.
+- Needs a Linux desktop. Not useful on a headless server.
 
 ## AI Chat UI overhaul (post-app-launcher)
 - **REX mascot** — `frontend/src/components/REX.jsx` + `REX.css`. Pure
@@ -455,6 +453,14 @@ payload shapes for both streams, connect/disconnect body, wardriving
 `lat`/`lng` field names, flash history `result` string) — all five
 already matched with no fixes needed. Not yet visually verified against
 real Cardputer hardware in this environment.
+
+## Public release cleanup (2026-12-26)
+- [x] README and INSTALL rewritten for new users, machine-specific setup removed
+- [x] Ports bound to 127.0.0.1 by default (`HQ_BIND`)
+- [x] Origin and Host checks added (`backend/local_guard.py`). Before this, any
+  website open in the same browser could POST to the Command Runner.
+- [x] Checked by running the backend and frontend directly. The Docker build
+  was not re-run.
 
 ## Not yet done (Phase 3 / future work)
 - [ ] Auth/login for the dashboard itself

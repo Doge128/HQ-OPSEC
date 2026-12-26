@@ -2,7 +2,7 @@
 Type=Application
 Name=HQ
 Comment=Launch HQ cybersecurity ops dashboard
-Exec=/home/cj/projects/hq/scripts/launch-hq.sh
+Exec=/path/to/hq/scripts/launch-hq.sh
 Icon=security-high
 Terminal=true
 Categories=Development;Security;

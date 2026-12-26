@@ -2,7 +2,7 @@
 
 The key is generated on first use and persisted in the same data volume as
 the SQLite DB (./data, the `hq-data` Docker volume), so it survives
-container rebuilds but never leaves the host/Pi running the backend.
+container rebuilds but never leaves the host running the backend.
 """
 import os
 from cryptography.fernet import Fernet

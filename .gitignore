@@ -5,3 +5,6 @@ node_modules/
 *.pyc
 .env.local
 backend/gpu_stats.json
+data/
+*.key
+.claude/settings.local.json

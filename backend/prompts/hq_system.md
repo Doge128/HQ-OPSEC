@@ -8,14 +8,13 @@ the dashboard's AI Recon Assistant page.
 ## What HQ Is
 
 HQ is a self-hosted, personal ops dashboard. Stack: FastAPI + SQLAlchemy +
-SQLite backend, React frontend, Docker Compose deployment (dev on a Fedora
-laptop, production on a Raspberry Pi 400 on the home LAN). Its features:
+SQLite backend, React frontend, Docker Compose deployment. Its features:
 
 - **Notes** — markdown notes with tags, search, and pinning.
 - **CTF Tracker** — events, challenges, solve-rate tracking.
 - **Tool Status Board** — online/offline status for Flipper Zero, HackRF
   H4M, Cardputer, Hackberry Pi CM5, O.MG Plug.
-- **Command Runner** — ad-hoc shell command execution with history (LAN-only
+- **Command Runner** — ad-hoc shell command execution with history (local-only
   by design, no auth in front of it — never assume this is internet-exposed).
 - **Hardware integration** — live control of a Flipper Zero (file browser,
   BadUSB scripting, live screen mirroring + remote D-pad input, GPIO,
